@@ -1,130 +1,128 @@
-<div class="main h-auto py-2">
-  <h1 class=" text-center mainTitleColor fw-semibold m-5">Control Panel</h1>
-  <section id="control" class="row d-flex justify-content-center col-10 offset-1 " *ngIf="!addBlog">
-
-    <div class="categoryControl col-12 col-md-6 col-lg-4 mb-4 mb-xl-4 d-flex flex-column align-items-center">
-      <div class="box">
-        <div class="title p-3">Categories</div>
-        <div class="categories scrollStyle">
-          <div class=" w-100 d-flex align-items-center justify-content-between p-3 border-bottom "
-            *ngFor="let category of allCategories">
-            <div class="name">{{category.category}}</div>
-            <i class="bi bi-trash-fill text-danger pointer" (click)="removeCategory(category._id)"></i>
-          </div>
-        </div>
-        <div class="addInput position-relative">
-          <input type="text" class="p-2 bg-white bg-opacity-50 col-12 border-0 h-100 rounded-0"
-            placeholder="Category Name" [(ngModel)]="categoryName">
-          <div class="icon position-absolute " (click)="addCategory()"><i class="bi bi-send-fill fw-bold"></i></div>
-
-        </div>
-      </div>
-      <div style="width: 300px;">
-
-        <p class=" text-danger">{{categoryErr}}</p>
+<section class="section dashboard">
+  <div class="shell">
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="status-dot"></span> Staff workspace</p><h1>Manage BDC</h1><p>Signed in as {{ username }}</p></div>
+      <div class="actions">
+        <a class="button button-outline button-small" routerLink="/home">View site <span aria-hidden="true">↗</span></a>
+        <button class="button button-small" type="button" (click)="signOut()" [disabled]="saving">Sign out</button>
       </div>
     </div>
-    <div class="adminsControl flex-column col-12 col-md-6 col-lg-4 mb-4 mb-xl-4 d-flex align-items-center">
-      <div class="box">
-        <div class="title p-3">Admins</div>
-        <div class="admins scrollStyle">
-          <div class=" w-100 d-flex align-items-center justify-content-between p-3 border-bottom "
-            *ngFor="let admin of allAdmin">
-            <div>
-              <div class="name">{{admin.adminName}}</div>
-              <div class="password">{{admin.adminPassword}}</div>
-
-
+    <nav class="dashboard-nav" aria-label="Staff sections">
+      @for (item of tabs; track item) {
+        <button type="button" class="button button-small" [class.button-outline]="tab !== item" [attr.aria-current]="tab === item ? 'page' : null"
+          [disabled]="saving || loading" (click)="selectTab(item)">{{ item }}</button>
+      }
+    </nav>
+    <section class="surface admin-panel" [attr.aria-busy]="loading || saving" aria-labelledby="staff-section-title">
+      <div class="panel-heading"><h2 id="staff-section-title">{{ tab }}</h2>
+        @if (tab === 'Articles' && !loading) {
+          <button type="button" class="button button-outline button-small" (click)="composing = !composing" [disabled]="saving">{{ composing ? 'Hide editor' : 'New article' }}</button>
+        }
+      </div>
+      @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+      @if (notice) { <p class="feedback" role="status">{{ notice }}</p> }
+      @if (loading) { <p role="status">Loading {{ tab.toLowerCase() }}…</p> }
+      @else {
+        @switch (tab) {
+          @case ('Articles') {
+            @if (composing) {
+              <form class="form-stack admin-editor" #blogForm="ngForm" (ngSubmit)="publish(blogForm)">
+                <h3>New article</h3>
+                @if (!categories.length) { <p>Add a category before publishing.</p> }
+                <fieldset [disabled]="saving">
+                  <div class="field-pair">
+                    <label>Title <input name="title" [(ngModel)]="draft.title" required maxlength="150"></label>
+                    <div class="field"><label for="article-category">Category</label>
+                      <select id="article-category" name="category" [(ngModel)]="draft.category" required><option value="">Choose a category</option>
+                        @for (item of categories; track item._id) { <option [value]="item.category">{{ item.category }}</option> }
+                      </select>
+                    </div>
+                  </div>
+                  <label>Overview <textarea name="overview" rows="4" [(ngModel)]="draft.description" required maxlength="1500"></textarea></label>
+                  <label>Cover image (optional) <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="setImage($event, draft)">
+                    @if (draft.image) { <small>{{ draft.image.name }}</small> }
+                  </label>
+                  @for (section of draft.sections; track section; let index = $index) {
+                    <fieldset class="nested-fields">
+                      <legend>Section {{ index + 1 }}</legend>
+                      <label>Title <input [name]="'title-' + index" [(ngModel)]="section.title" required maxlength="150"></label>
+                      <label>Text <textarea [name]="'text-' + index" [(ngModel)]="section.description" required maxlength="10000" rows="4"></textarea></label>
+                      <label>Image (optional) <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="setImage($event, section)">
+                        @if (section.image) { <small>{{ section.image.name }}</small> }
+                      </label>
+                      <button type="button" class="button button-danger button-small" (click)="draft.sections.splice(index, 1)">Remove section</button>
+                    </fieldset>
+                  }
+                  <div class="actions">
+                    <button type="button" class="button button-outline button-small" (click)="addSection()" [disabled]="draft.sections.length >= 8">Add section</button>
+                    <button type="submit" class="button button-small" [disabled]="blogForm.invalid || saving">{{ saving ? 'Publishing…' : 'Publish article' }}</button>
+                  </div>
+                </fieldset>
+              </form>
+            }
+            <div class="admin-list">
+              @for (article of articles; track article._id) {
+                <div class="admin-row"><div><a class="text-link" [routerLink]="['/blog', article.url]">{{ article.title }}</a>
+                  <p>{{ article.category }} · {{ article.createdAt | date:'mediumDate' }}</p></div>
+                  <button type="button" class="button button-danger button-small" (click)="removeArticle(article)" [disabled]="saving">Delete</button>
+                </div>
+              } @empty { @if (!error) { <p class="empty">No articles have been published yet.</p> } }
             </div>
-            <i class="bi bi-trash-fill text-danger pointer" (click)="removeAdmin(admin._id)"></i>
-          </div>
-        </div>
-        <div class="addInput position-relative">
-          <input [(ngModel)]="adminName" type="text" class="p-2 bg-white bg-opacity-50 col-12 border-0 h-50 rounded-0"
-            placeholder="User Name">
-          <input [(ngModel)]="adminPassword" type="text"
-            class="p-2 bg-white bg-opacity-50 col-12 border-0 h-50 rounded-0" placeholder="Password">
-          <div class="icon position-absolute " (click)="addAdmin()"><i class="bi bi-send-fill fw-bold"></i></div>
-
-        </div>
-      </div>
-      <div style="width: 300px;">
-
-        <p class=" text-danger">{{adminErr}}</p>
-      </div>
-    </div>
-    <div class="BlogsControl col-12 col-md-6 col-lg-4 mb-4 mb-xl-4 d-flex justify-content-center">
-      <div class="box">
-        <div class="title p-3">Blogs</div>
-        <div class="Blogs scrollStyle">
-          <div class="Blog w-100 d-flex align-items-center justify-content-between pe-3 border-bottom "
-            *ngFor="let blog of allBlogs">
-            <div class="h-100 w-100 d-flex align-items-center ">
-              <img *ngIf="blog.image" class="h-100 object-fit-contain w-25" src="{{blog.image}}" alt="{{blog.title}}">
-              <p class=" ms-3">{{blog.title}}</p>
-
-
+          }
+          @case ('Categories') {
+            <form class="admin-inline" #categoryForm="ngForm" (ngSubmit)="createCategory(categoryForm)">
+              <label>Category name <input name="category" [(ngModel)]="newCategory" required maxlength="80"></label>
+              <button type="submit" class="button button-small" [disabled]="categoryForm.invalid || saving">Add category</button>
+            </form>
+            <div class="admin-list">
+              @for (item of categories; track item._id) {
+                <div class="admin-row"><strong>{{ item.category }}</strong>
+                  <button type="button" class="button button-danger button-small" (click)="removeCategory(item)" [disabled]="saving">Delete</button>
+                </div>
+              } @empty { @if (!error) { <p class="empty">No categories yet.</p> } }
             </div>
-            <i class="bi bi-trash-fill text-danger pointer" (click)="deleteBlog(blog._id)"></i>
-          </div>
-        </div>
-        <div class="addInput position-relative">
-          <button class="btn rounded-0 w-100 h-100" (click)="addBlog = !addBlog">ADD Blog</button>
-
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="controlAdd" class="d-flex justify-content-center mb-5 " *ngIf="addBlog">
-    <div class="blogControl col-12 px-3 row d-flex justify-content-center">
-      <div class="box col-12 col-md-10 col-lg-8 col-xl-4 position-relative">
-        <i class="bi bi-x-lg position-absolute top-0 end-0 m-3 pointer" (click)="addBlog = !addBlog"></i>
-
-        <p class="title m-4 fw-bold fs-4">{{title}}</p>
-
-        <div class="d-flex flex-column align-items-center">
-          <select *ngIf="title == 'Blog Details'" [(ngModel)]="blogCategory"
-            class="p-2 bg-white bg-opacity-50 rounded-3 col-12 col-md-10 col-lg-8 col-xl-6 border-0 h-100 my-2"
-            aria-label="Default select example">
-            <option value="" disabled selected>Select a category</option>
-            <option value="{{item.category}}" *ngFor="let item of allCategories">{{item.category}}</option>
-          </select>
-
-          <input type="text"
-            class="p-2 bg-white bg-opacity-50 rounded-3 col-12 col-md-10 col-lg-8 col-xl-7 border-0 h-100 my-2"
-            placeholder="{{inputTitle}}" [(ngModel)]="inputTitleData">
-
-          <input #img type="file" class="d-none" id="blogImgs" (change)="onImageSelected($event)">
-          <label for="blogImgs"
-            class="p-2 bg-white bg-opacity-50 rounded-3 col-12 col-md-10 col-lg-8 col-xl-7 border-0 h-100 my-2 text-center pointer fw-bolder">
-            Upload Photo <span class="fs-6 fw-normal">(optional)</span>
-          </label>
-
-          <textarea placeholder="{{inputDesc}}" [(ngModel)]="inputDescData"
-            class="p-2 bg-white bg-opacity-50 rounded-3 col-12 col-md-10 col-lg-8 col-xl-7 border-0 h-100 my-2"
-            rows="10"></textarea>
-
-          <div class="col-12 col-md-10 col-lg-8 col-xl-7 pt-3" *ngIf="isBlogDetails()">
-            <p>How Many Paragraphs?</p>
-            <input type="number" class="p-2 bg-white bg-opacity-50 rounded-3 col-12 border-0 h-100 my-2"
-              [(ngModel)]="numOfPar">
-          </div>
-        </div>
-
-        <div class="d-flex w-100 justify-content-end">
-          <button *ngIf="!loading" class="btn btn-dark fw-bold rounded-5 px-4 m-4 w-25" (click)="next()"
-            [disabled]="num > numOfPar || !inputTitleData ||!inputDescData || !numOfPar || !blogCategory">
-            <!-- <i *ngIf="!numOfPar" class="bi bi-arrow-right"></i> -->
-            <i *ngIf="num < numOfPar || !numOfPar " class="bi bi-arrow-right"></i>
-            <p *ngIf="num >= numOfPar && numOfPar">Add Blog</p>
-          </button>
-          <button *ngIf="loading" class="btn btn-dark fw-bold rounded-5 px-4 m-4" (click)="next()" [disabled]="loading">
-            <div class="spinner-border" role="status">
-              <span class="visually-hidden">Loading...</span>
+          }
+          @case ('Inquiries') {
+            <div class="admin-list">
+              @for (item of inquiries; track item._id) {
+                <article class="inquiry">
+                  <div class="admin-row"><div><h3>{{ item.topic }}</h3><p>{{ item.name }} · {{ item.createdAt | date:'medium' }}</p></div>
+                    <button type="button" class="button button-danger button-small" (click)="removeInquiry(item)" [disabled]="saving">Delete</button>
+                  </div>
+                  <p class="inquiry-message">{{ item.message }}</p>
+                  <a class="text-link" [href]="'mailto:' + item.email">Reply to {{ item.email }} <span aria-hidden="true">↗</span></a>
+                </article>
+              } @empty { @if (!error) { <p class="empty">No inquiries yet.</p> } }
             </div>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
+          }
+          @case ('Administrators') {
+            <form class="admin-inline" #adminForm="ngForm" (ngSubmit)="createAdmin(adminForm)">
+              <label>Username <input name="username" [(ngModel)]="credentials.adminName" required maxlength="80" autocomplete="off"></label>
+              <label>Password <input name="password" type="password" [(ngModel)]="credentials.adminPassword" required minlength="12" maxlength="128" autocomplete="new-password"><small>At least 12 characters</small></label>
+              <button type="submit" class="button button-small" [disabled]="adminForm.invalid || saving">Add administrator</button>
+            </form>
+            <div class="admin-list">
+              @for (item of admins; track item._id) {
+                <div class="admin-row"><strong>{{ item.adminName }} @if (item.adminName === username) { <small>(you)</small> }</strong>
+                  @if (item.adminName !== username) {
+                    <button type="button" class="button button-danger button-small" (click)="removeAdmin(item)" [disabled]="saving">Remove</button>
+                  }
+                </div>
+              } @empty { @if (!error) { <p class="empty">No administrators found.</p> } }
+            </div>
+          }
+        }
+        @if (hasMore || page > 1) {
+          <div class="pagination" aria-label="Staff list pages">
+            <button type="button" class="button button-outline button-small" [disabled]="page === 1 || saving" (click)="load(page - 1)">Previous</button>
+            <span>Page {{ page }}</span>
+            <button type="button" class="button button-outline button-small" [disabled]="!hasMore || saving" (click)="load(page + 1)">Next</button>
+          </div>
+        }
+        @if (error && !saving) {
+          <button type="button" class="button button-outline button-small" (click)="load()">Reload section</button>
+        }
+      }
+    </section>
+  </div>
+</section>

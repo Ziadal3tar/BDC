@@ -1,13 +1,16 @@
-<section id="login" class="row col-12 d-flex justify-content-center">
-  <div class="box col-11 col-sm-10 col-md-9 col-lg-7 col-xl-5">
-    <p class=" fs-3 fw-bold m-3 pt-0">Log In</p>
-    <input type="text" class="p-2 bg-white bg-opacity-75 rounded-3 col-12  border-0 my-2" placeholder="Admin Name"
-      [(ngModel)]="adminName">
-    <input type="text" class="p-2 bg-white bg-opacity-75 rounded-3 col-12  border-0 my-2" placeholder="Admin Password"
-      [(ngModel)]="adminPassword">
-      <p class="text-danger ">{{errMessage}}</p>
-    <div class="w-100 d-flex justify-content-end p-3 pb-0">
-      <button class="btn rounded-0 border-0 text-white w-50" (click)="logIn()">LogIn</button>
+<section class="section">
+  <div class="shell auth-shell">
+    <a class="text-link" routerLink="/home"><span aria-hidden="true">←</span> Back to BDC</a>
+    <div class="surface auth-card">
+      <p class="eyebrow"><span class="status-dot"></span> Staff workspace</p>
+      <h1>Sign in</h1>
+      <p>Manage articles, categories, and inquiries.</p>
+      <form #loginForm="ngForm" class="form-stack" (ngSubmit)="submit(loginForm)" [attr.aria-busy]="pending">
+        <label>Username <input name="adminName" [(ngModel)]="credentials.adminName" required maxlength="80" autocomplete="username"></label>
+        <label>Password <input type="password" name="adminPassword" [(ngModel)]="credentials.adminPassword" required maxlength="128" autocomplete="current-password"></label>
+        <button type="submit" class="button" [disabled]="pending || loginForm.invalid">{{ pending ? 'Signing in…' : 'Sign in' }} <span aria-hidden="true">↗</span></button>
+        @if (error) { <p class="feedback error" role="alert">{{ error }}</p> }
+      </form>
     </div>
   </div>
 </section>

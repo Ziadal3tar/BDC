@@ -1,84 +1,20 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { ServicesDragScrollDirective } from '../../services-drag-scroll.directive';
-import { Router, RouterModule } from '@angular/router';
-import { NavComponent } from '../nav/nav.component';
-import { CarouselModule } from 'ngx-owl-carousel-o';
+import { RouterLink } from '@angular/router';
+
+export const programs = [
+  { title: 'Brain Training', url: 'BrainTraining', description: 'Practice attention, memory, and problem-solving with structured exercises.', icon: '◎', tone: 'mint' },
+  { title: 'Autism Program', url: 'AutismProgram', description: 'Explore the seven ARIS learning areas, from communication to daily routines.', icon: '✿', tone: 'lilac' },
+  { title: 'Family Program', url: 'FamilyProgram', description: 'Build communication habits and practical routines that fit your family.', icon: '◇', tone: 'peach' },
+  { title: 'PASS Programs', url: 'PASSPrograms', description: 'Explore planning, attention, and the ways you take in and organize information.', icon: '✦', tone: 'mint' },
+  { title: 'Assessments', url: 'Assessments', description: 'Understand learning strengths and identify areas where support may help.', icon: '⊞', tone: 'lilac' }
+] as const;
+
 @Component({
   selector: 'app-services',
   standalone: true,
-  imports: [
-    CommonModule,
-    ServicesDragScrollDirective,
-    RouterModule,
-    NavComponent,
-    CarouselModule,
-  ],
-  templateUrl: './services.component.html',
-  styleUrls: ['./services.component.scss'],
+  imports: [RouterLink],
+  templateUrl: './services.component.html'
 })
 export class ServicesComponent {
- services = [
-  {
-    title: 'Brain Training',
-    url: 'BrainTraining',
-    description: 'Improve focus and cognitive performance.',
-  },
-  {
-    title: 'Autism Program',
-    url: 'AutismProgram',
-    description: 'Specialized support for autism development.',
-  },
-  {
-    title: 'Family Program',
-    url: 'FamilyProgram',
-    description: 'Help families build better communication.',
-  },
-  {
-    title: 'PASS Programs',
-    url: 'PASSPrograms',
-    description: 'Cognitive training based on PASS theory.',
-  },
-  {
-    title: 'Assessments',
-    url: 'Assessments',
-    description: 'Professional brain and behavior evaluation.',
-  },
-];
-
-  customOptions: any = {
-    loop: true,
-    margin: 10,
-    nav: true,
-    dots: false,
-    navText: [
-      ' <i class="bi bi-caret-left-fill"></i> ',
-      '<i class="bi bi-caret-right-fill"></i>',
-    ],
-    mouseDrag: false,
-    responsive: {
-      0: {
-        items: 1,
-      },
-      600: {
-        items: 2,
-      },
-      1151: {
-        items: 3,
-      },
-      1350: {
-        items: 4,
-      },
-    },
-  };
-
-  openInNewTab(url: string): void {
-    let baseUrl = window.location.href.split('home')[0];
-    const fullUrl = `${baseUrl}/services/${url}`;
-    window.open(fullUrl, '_blank');
-  }
-
-  next() {}
-
-  prev() {}
+  readonly services = programs;
 }

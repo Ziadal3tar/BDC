@@ -1,51 +1,42 @@
-<section class="details">
-
-  <div class="container details-layout">
-
-    <!-- MAIN CONTENT -->
-    <div class="content">
-
-      <h1 class="title">{{ disPlay?.title }}</h1>
-
-      <img class="cover" [src]="disPlay?.image" />
-
-      <p class="desc">
-        {{ disPlay?.descriptionription }}
-      </p>
-
-      <div class="paragraph" *ngFor="let p of disPlay?.paragraphs">
-
-        <h2>{{ p.title }}</h2>
-
-        <img *ngIf="p.image" [src]="p.image" />
-
-        <p>{{ p.description }}</p>
-
-      </div>
-
-    </div>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar" *ngIf="urlPart === 'blog'">
-
-      <h3>Similar Articles</h3>
-
-      <div class="card"
-           *ngFor="let item of Similar"
-           (click)="toBlog(item.url)"
-           [routerLink]="['/blog/',item.url]">
-
-        <img [src]="item.image">
-
-        <div class="info">
-          <span>{{ item.createdAt | dateFormat }}</span>
-          <p>{{ item.title }}</p>
+<section class="section detail-page">
+  <div class="shell">
+    <a class="text-link back-link" routerLink="/home" [fragment]="kind === 'blog' ? 'blogs' : kind === 'help' ? 'can-we-help' : 'services'">
+      <span aria-hidden="true">←</span> {{ kind === 'blog' ? 'Back to journal' : kind === 'help' ? 'Who we help' : 'All programs' }}
+    </a>
+    @if (loading) { <p class="empty" role="status">Loading details…</p> }
+    @else if (missing) { <div class="empty"><h1>Page unavailable.</h1><p>This item may have been moved or removed.</p></div> }
+    @else if (error) {
+      <div class="empty" role="status"><p>{{ error }}</p><button type="button" class="button button-outline" (click)="reload()">Try again</button></div>
+    } @else if (entry) {
+      <article>
+        <header class="detail-header">
+          <p class="eyebrow"><span class="status-dot"></span> {{ entry.category || (kind === 'help' ? 'Who we help' : 'Our programs') }}</p>
+          <h1>{{ entry.title }}</h1>
+          @if (entry.createdAt) { <p class="article-meta">{{ entry.createdAt | date:'longDate' }}</p> }
+          <p class="detail-intro">{{ entry.description }}</p>
+        </header>
+        @if (entry.image) { <img class="detail-cover" [src]="entry.image" alt="" decoding="async"> }
+        <div class="detail-body">
+          @for (paragraph of entry.paragraphs; track $index) {
+            <section>
+              <h2>{{ paragraph.title }}</h2>
+              <p>{{ paragraph.description }}</p>
+              @if (paragraph.image) { <img [src]="paragraph.image" alt="" loading="lazy" decoding="async"> }
+            </section>
+          }
+          @if (kind !== 'blog') {
+            <a class="button" routerLink="/home" fragment="contact" [queryParams]="kind === 'services' ? { topic: entry.title } : null">Get in touch <span aria-hidden="true">↗</span></a>
+          }
         </div>
-
-      </div>
-
-    </aside>
-
+      </article>
+      @if (related.length) {
+        <aside class="related">
+          <h2>Related articles</h2>
+          @for (article of related; track article._id) {
+            <a class="text-link" [routerLink]="['/blog', article.url]">{{ article.title }} <span aria-hidden="true">↗</span></a>
+          }
+        </aside>
+      }
+    }
   </div>
-
 </section>

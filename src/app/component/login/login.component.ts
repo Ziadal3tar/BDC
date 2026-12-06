@@ -1,43 +1,34 @@
-import { AdminService } from './../../services/admin.service';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AdminService } from '../../services/admin.service';
+import { errorMessage } from '../../services/api.models';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
+  imports: [FormsModule, RouterLink],
+  templateUrl: './login.component.html'
 })
 export class LoginComponent {
-  constructor(private _Route: Router, private _AdminService: AdminService) {}
-  adminName: any;
-  adminPassword: any;
-  errMessage: any ;
-  num: any = 0;
-  logIn() {
-    let data = {
-      adminName: this.adminName,
-      adminPassword: this.adminPassword,
-    };
-    this._AdminService.logIn(data).subscribe(
+  private readonly service = inject(AdminService);
+  private readonly router = inject(Router);
+  private readonly destroy = inject(DestroyRef);
+  credentials = { adminName: '', adminPassword: '' };
+  pending = false;
+  error = '';
 
-      (data: any) => {
-        if (data.success) {
-          localStorage.setItem('login', 'true');
-          this._Route.navigate([`/admin/${this.adminName}`]);
-        }
-      },
-      (err: HttpErrorResponse) => {
-        this.errMessage = err.error.message;
-        this.num += 1;
-        if (this.num == 3) {
-          this._Route.navigate(['/home']);
-        }
-      }
-    );
+  submit(form: NgForm) {
+    if (form.invalid || this.pending) return;
+    this.pending = true;
+    this.error = '';
+    this.service.logIn(this.credentials).pipe(
+      takeUntilDestroyed(this.destroy), finalize(() => { this.pending = false; })
+    ).subscribe({
+      next: session => { void this.router.navigate(['/admin', session.adminName]); },
+      error: error => { this.error = errorMessage(error, 'Sign-in is unavailable. Please try again.'); }
+    });
   }
 }

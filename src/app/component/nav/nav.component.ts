@@ -1,44 +1,30 @@
-import { RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
 import { Component, HostListener } from '@angular/core';
-import { ScrollTransformDirective } from '../../scroll-transform.directive';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-nav',
   standalone: true,
-  imports: [CommonModule, RouterModule, ScrollTransformDirective],
+  imports: [RouterLink],
   templateUrl: './nav.component.html',
   styleUrl: './nav.component.scss'
 })
 export class NavComponent {
+  open = false;
+  readonly links = [
+    { label: 'Programs', section: 'services' },
+    { label: 'Who we help', section: 'can-we-help' },
+    { label: 'About', section: 'about' },
+    { label: 'Journal', section: 'blogs' }
+  ];
 
-  isOpen = false;
-  isScrolled = false;
-  activeSection = '';
+  @HostListener('document:keydown.escape')
+  closeMenu() { this.open = false; }
 
-  toggleMenu() {
-    this.isOpen = !this.isOpen;
-  }
-
-  closeMenu() {
-    this.isOpen = false;
-  }
-
-  scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  navigate(id: string) {
-    this.scrollTo(id);
+  navigate(section?: string) {
     this.closeMenu();
-  }
-
-  scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  @HostListener('window:scroll')
-  onScroll() {
-    this.isScrolled = window.scrollY > 50;
+    requestAnimationFrame(() => {
+      if (section) document.getElementById(section)?.scrollIntoView();
+      else window.scrollTo({ top: 0 });
+    });
   }
 }

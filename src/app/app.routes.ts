@@ -1,32 +1,17 @@
-import { ServicesComponent } from './component/services/services.component';
-import { ServiceDetailsComponent } from './component/service-details/service-details.component';
-import { provideRouter, Routes, withHashLocation } from '@angular/router';
-import { HomeComponent } from './component/home/home.component';
-import { ControlPanelComponent } from './component/control-panel/control-panel.component';
-import { LoginComponent } from './component/login/login.component';
+import { Routes } from '@angular/router';
 import { loginGuard } from './services/login.guard';
-import { ARIS7Component } from './component/aris7/aris7.component';
-import { AboutComponent } from './component/about/about.component';
-import { BlogsComponent } from './component/blogs/blogs.component';
-import { CanWeHelpComponent } from './component/can-we-help/can-we-help.component';
+
+const loadDetails = () => import('./component/service-details/service-details.component').then(module => module.ServiceDetailsComponent);
+const loadDashboard = () => import('./component/control-panel/control-panel.component').then(module => module.ControlPanelComponent);
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
-  { path: 'home', component: HomeComponent },
-  { path: 'admin', component: LoginComponent },
-
-  // { path: 'About', component: AboutComponent },
-  // { path: 'Services', component: ServicesComponent },
-  // { path: 'Blog', component: BlogsComponent },
-  // { path: 'WhoCanWeHelp', component: CanWeHelpComponent },
-  {
-    path: 'admin/:adminName',
-    canActivate: [loginGuard],
-    component: ControlPanelComponent,
-  },
-  { path: 'blog/:blogName', component: ServiceDetailsComponent },
-  { path: 'services/AutismProgram', component: ARIS7Component }, // Static route should come first
-  { path: 'services/:serviceName', component: ServiceDetailsComponent }, // Dynamic route
-  { path: 'help/:helpName', component: ServiceDetailsComponent },
-  { path: '**', redirectTo: 'home' },
+  { path: 'home', title: 'Brain Development Coaching | BDC', loadComponent: () => import('./component/home/home.component').then(module => module.HomeComponent) },
+  { path: 'blog/:slug', title: 'BDC Journal', data: { kind: 'blog' }, loadComponent: loadDetails },
+  { path: 'services/AutismProgram', title: 'Autism Program | BDC', loadComponent: () => import('./component/aris7/aris7.component').then(module => module.ARIS7Component) },
+  { path: 'services/:slug', title: 'Programs | BDC', data: { kind: 'services' }, loadComponent: loadDetails },
+  { path: 'help/:slug', title: 'Who We Help | BDC', data: { kind: 'help' }, loadComponent: loadDetails },
+  { path: 'admin', title: 'Staff Sign In | BDC', loadComponent: () => import('./component/login/login.component').then(module => module.LoginComponent) },
+  { path: 'admin/:adminName', title: 'Staff Workspace | BDC', canActivate: [loginGuard], loadComponent: loadDashboard },
+  { path: '**', redirectTo: 'home' }
 ];

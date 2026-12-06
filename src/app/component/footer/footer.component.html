@@ -1,25 +1,14 @@
-<footer class="footer">
-
-  <div class="footer-container">
-
-    <!-- LEFT -->
-    <div class="footer-left">
-      <img src="https://res.cloudinary.com/do363ozu9/image/upload/v1723475798/logo_x8ztsx.png" />
-
-      <p class="copyright">
-        BDC © 2024
-      </p>
+<footer class="site-footer">
+  <div class="shell footer-layout">
+    <a routerLink="/home" class="brand" aria-label="Brain Development Coaching home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-name">BDC<small>Brain Development Coaching</small></span>
+    </a>
+    <div class="footer-links">
+      <a routerLink="/home" fragment="services">Programs</a>
+      <a routerLink="/home" fragment="contact">Contact</a>
+      <a routerLink="/admin">Staff sign in</a>
     </div>
-
-    <!-- RIGHT -->
-    <div class="footer-right">
-
-      <a href="#"><i class="bi bi-instagram"></i></a>
-      <a href="#"><i class="bi bi-whatsapp"></i></a>
-      <a href="#"><i class="bi bi-facebook"></i></a>
-
-    </div>
-
+    <small>© {{ year }} Brain Development Coaching</small>
   </div>
-
 </footer>

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CanWeHelpComponent } from './can-we-help.component';
@@ -8,7 +9,7 @@ describe('CanWeHelpComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CanWeHelpComponent]
+      imports: [CanWeHelpComponent], providers: [provideRouter([])]
     })
     .compileComponents();
     

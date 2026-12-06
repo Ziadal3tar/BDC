@@ -1,29 +1,20 @@
-<section class="hero">
-
-  <!-- Video -->
-  <video autoplay muted loop playsinline>
-    <source src="https://res.cloudinary.com/do363ozu9/video/upload/v1723475227/headerVideos_tirhu7.mp4" type="video/mp4">
-  </video>
-
-  <!-- Overlay -->
-  <div class="overlay"></div>
-
-  <!-- Content -->
-  <div class="container hero-content">
-
-    <h1>
-      Unlock Your Brain’s <span>Full Potential</span>
-    </h1>
-
-    <p>
-      Transform your mindset, improve focus, and achieve mental clarity with expert brain development coaching.
-    </p>
-
-    <div class="hero-actions">
-      <button class="primary-btn">Get Started</button>
-      <button class="secondary-btn">Learn More</button>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="shell hero-layout">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot"></span> Brain development coaching</p>
+      <h1 id="hero-title">Small steps.<br><em>Stronger minds.</em></h1>
+      <p class="hero-description">Personalized coaching and practical programs to build attention, learning, and everyday skills for children, adults, and families.</p>
+      <div class="actions">
+        <a class="button" routerLink="/home" fragment="services">Explore our programs <span aria-hidden="true">↗</span></a>
+        <a class="button button-outline" routerLink="/home" fragment="contact">Talk to us <span aria-hidden="true">→</span></a>
+      </div>
     </div>
-
+    <figure class="hero-media">
+      <picture>
+        <source media="(max-width: 620px)" srcset="assets/coaching-hero-small.webp">
+        <img src="assets/coaching-hero.webp" alt="A coach and a child learning together with wooden blocks" width="1000" height="800" fetchpriority="high">
+      </picture>
+      <figcaption><span class="caption-symbol" aria-hidden="true">✦</span><span><strong>Support that fits</strong><small>Build skills at your own pace</small></span></figcaption>
+    </figure>
   </div>
-
 </section>

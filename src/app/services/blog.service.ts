@@ -1,21 +1,24 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Article, ArticleSummary, MessageResult } from './api.models';
 
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class BlogService {
-  private baseUrl = 'https://bdc-apis-ziadal3tars-projects.vercel.app/blog';
-  // private baseUrl = 'http://localhost:3000/blog';
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = '/api/blog';
 
-  constructor(private http: HttpClient) {}
-  addBlog(data: any): any {
-    return this.http.post(`${this.baseUrl}/addBlog`, data);
+  allBlogs(page = 1, search = '', category = '') {
+    const params = new HttpParams({ fromObject: { page, q: search, category } });
+    return this.http.get<{ allBlogs: ArticleSummary[]; hasMore: boolean }>(`${this.baseUrl}/allBlog`, { params });
   }
-  allBlogs(): any {
-    return this.http.get(`${this.baseUrl}/allBlog`);
+
+  article(slug: string) {
+    return this.http.get<{ article: Article; related: ArticleSummary[] }>(`${this.baseUrl}/article/${encodeURIComponent(slug)}`);
   }
-  removeBlog(id: any): any {
-    return this.http.get(`${this.baseUrl}/deleteBlog/${id}`);
+
+  addBlog(data: FormData) {
+    return this.http.post<MessageResult & { url: string }>(`${this.baseUrl}/addBlog`, data);
   }
+
+  removeBlog(id: string) { return this.http.delete<MessageResult>(`${this.baseUrl}/deleteBlog/${id}`); }
 }

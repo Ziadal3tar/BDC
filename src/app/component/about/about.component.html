@@ -1,35 +1,18 @@
-<section class="about">
-
-  <div class="container about-wrapper">
-
-    <!-- LEFT CONTENT -->
-    <div class="about-content">
-
-      <h2>About <span>Brain Development</span></h2>
-
-      <p class="intro">
-        We help individuals unlock their full mental potential through structured brain training and coaching programs.
-      </p>
-
-      <div class="features">
-
-        <div class="feature" *ngFor="let item of features">
-          <div class="icon">🧠</div>
-          <div>
-            <h4>{{ item.title }}</h4>
-            <p>{{ item.desc }}</p>
-          </div>
-        </div>
-
-      </div>
-
+<section class="section section-dark" aria-labelledby="about-title">
+  <div class="shell about-layout">
+    <div class="about-photo">
+      <img src="assets/coaching-activities.webp" width="800" height="600" loading="lazy" decoding="async" alt="A child taking part in a learning activity">
     </div>
-
-    <!-- RIGHT IMAGE -->
-    <div class="about-image">
-      <img src="./assets/abouusimg.jpg" alt="About">
+    <div>
+      <p class="eyebrow"><span class="status-dot"></span> About BDC</p>
+      <h2 id="about-title">What to expect from coaching.</h2>
+      <p>We start by listening to what you want to change. Then we choose activities you can practice between sessions and review how they fit into your day.</p>
+      <ul class="check-list">
+        <li>Goals based on your strengths and priorities</li>
+        <li>Structured practice you can take into everyday life</li>
+        <li>Room to adjust the plan as your needs change</li>
+      </ul>
+      <a class="button button-light" routerLink="/home" fragment="contact">Talk about your goals <span aria-hidden="true">↗</span></a>
     </div>
-
   </div>
-
 </section>

@@ -1,42 +1,51 @@
-<!-- <app-nav style="z-index: 1;" class="position-relative navInOther"></app-nav> -->
-
-<section id="blogs" class="row px-3 rounded-4 mt-5 mt-md-0 mb-4 d-flex align-items-start justify-content-between">
-  <h1 data-aos="fade-down" class="text-center pt-5 pb-3 my-5 fw-bolder BlogTitle text-uppercase">Blogs</h1>
-  <div class="col-lg-3 col-12  col-md-5  filter">
-    <div class="box p-3">
-      <p class=" fw-bold fs-5 m-0 pb-2">SEARCH</p>
-      <div class="search position-relative ">
-        <input type="text" [(ngModel)]="searchText" (keyup)="searchByText()" class=" p-3 bg-white bg-opacity-50 rounded-3 w-100 border-0 h-100 "
-          placeholder="Search Blogs">
-        <div class="icon position-absolute "><i class="bi bi-search fw-bold"></i></div>
-      </div>
-      <p class=" fw-bold fs-5 m-0 pb-2 mt-5 pt-5">CATEGORY</p>
-      <div class="categories scrollStyle position-relative">
-        <div class="category d-flex align-items-center justify-content-between p-3 " *ngFor="let item of categories" >
-          <label class=" fw-bold" for="{{item.category | hyphenate}}" (click)="searchByCategory(item.category)">{{item.category}}</label>
-
-          <label class="custom-checkbox">
-            <input type="checkbox"  id="{{item.category | hyphenate}}" class="d-none">
-            <span class="checkmark" (click)="searchByCategory(item.category)"></span>
-          </label>
-        </div>
+<section class="section section-white" aria-labelledby="journal-title">
+  <div class="shell">
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="status-dot"></span> The BDC journal</p><h2 id="journal-title">Ideas for everyday learning.</h2></div>
+      <p>Read about attention, learning, and everyday routines from the BDC team.</p>
+    </div>
+    <div class="filters">
+      <label>Search articles <input type="search" maxlength="100" [(ngModel)]="query" (ngModelChange)="refresh()" placeholder="Search by title or topic"></label>
+      <div class="field"><label for="journal-category">Category</label>
+        <select id="journal-category" [(ngModel)]="category" (ngModelChange)="refresh()">
+          <option value="">All categories</option>
+          @for (item of categories; track item) { <option [value]="item">{{ item }}</option> }
+        </select>
       </div>
     </div>
-  </div>
-  <div class="col-lg-9 col-12  col-md-6  row blogs p-0 m-0 scrollStyle1">
-    <div class="col-12 col-lg-6 col-xl-4 row box " *ngFor="let item of blogs">
-      <div class="col-12 inside">
-
-        <div class="img"><img src="{{item.image}}" alt="{{item.title}}" ></div>
-        <div class="title">{{item.title}}</div>
-        <div class="desc">{{ item.description | truncate:20 }}</div>
-        <div class="more">
-          <button class="btn btn-dark px-4 py-2 fw-bold" (click)="openInNewTab(item.url)">Read More</button>
+    <div [attr.aria-busy]="loading">
+      @if (loading) {
+        <p class="empty" role="status">Loading articles…</p>
+      } @else if (error) {
+        <div class="empty" role="status"><p>{{ error }}</p><button type="button" class="button button-outline" (click)="retry()">Try again</button></div>
+      } @else if (!articles.length) {
+        <div class="empty" role="status">
+          @if (query || category) {
+            <p>No articles match these filters.</p><button type="button" class="button button-outline" (click)="query = ''; category = ''; refresh()">Clear filters</button>
+          } @else { <p>No articles have been published yet.</p> }
         </div>
-
-
-
-      </div>
+      } @else {
+        <div class="card-grid article-grid">
+          @for (article of articles; track article._id) {
+            <a class="article-card" [routerLink]="['/blog', article.url]">
+              @if (article.image) { <img [src]="article.image" alt="" loading="lazy" decoding="async"> }
+              @else { <div class="article-placeholder" aria-hidden="true">✳</div> }
+              <div class="article-card-copy">
+                <p class="article-meta">{{ article.category }} <span>·</span> {{ article.createdAt | date:'mediumDate' }}</p>
+                <h3>{{ article.title }}</h3><p class="excerpt">{{ article.description }}</p>
+                <span class="text-link">Read article <span aria-hidden="true">↗</span></span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+      @if (!loading && !error && (hasMore || page > 1)) {
+        <div class="pagination" aria-label="Article pages">
+          <button type="button" class="button button-outline button-small" [disabled]="page === 1" (click)="refresh(page - 1)">Previous</button>
+          <span>Page {{ page }}</span>
+          <button type="button" class="button button-outline button-small" [disabled]="!hasMore" (click)="refresh(page + 1)">Next</button>
+        </div>
+      }
     </div>
   </div>
 </section>

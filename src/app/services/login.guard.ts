@@ -1,17 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 import { AdminService } from './admin.service';
-import { HttpErrorResponse } from '@angular/common/http';
 
-export const loginGuard: CanActivateFn = (route, state) => {
-  const login = localStorage.getItem('login');
+export const loginGuard: CanActivateFn = route => {
   const router = inject(Router);
-
-if (login == 'true') {
-  return true
-}else{
-  router.navigate(['/home']);
-
-  return false
-}
+  const admin = inject(AdminService);
+  if (!admin.token) return router.createUrlTree(['/admin']);
+  return admin.checkSession().pipe(
+    map(({ adminName }) => route.paramMap.get('adminName') === adminName || router.createUrlTree(['/admin', adminName])),
+    catchError(() => of(router.createUrlTree(['/admin'])))
+  );
 };

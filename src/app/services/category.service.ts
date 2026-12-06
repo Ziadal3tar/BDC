@@ -1,21 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { Category, MessageResult } from './api.models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class CategoryService {
-  private baseUrl = 'https://bdc-apis-ziadal3tars-projects.vercel.app/category';
-  // private baseUrl = 'http://localhost:3000/category';
-//
-  constructor(private http: HttpClient) {}
-  addCategory(data: any): any {
-    return this.http.post(`${this.baseUrl}/addCategory`, data, {});
-  }
-  removeCategory(id: any): any {
-    return this.http.get(`${this.baseUrl}/removeCategory/${id}`);
-  }
-  allCategories(): any {
-    return this.http.get(`${this.baseUrl}/allCategory`);
-  }
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = '/api/category';
+
+  addCategory(category: string) { return this.http.post<MessageResult>(`${this.baseUrl}/addCategory`, { category }); }
+  removeCategory(id: string) { return this.http.delete<MessageResult>(`${this.baseUrl}/removeCategory/${id}`); }
+  allCategories() { return this.http.get<{ allCategories: Category[]; publishedCategories: string[] }>(`${this.baseUrl}/allCategory`); }
 }

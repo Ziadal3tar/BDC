@@ -1,27 +1,19 @@
-# Salam
+# Brain Development Coaching
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.9.
+BDC has an Angular site and an Express API backed by MongoDB. Visitors can explore programs, browse articles, and submit inquiries. Staff can publish articles, organize categories, manage administrators, and read inquiries.
 
-## Development server
+## Development
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Use Node.js 20.20.x for this Angular workspace. Start MongoDB and set `DBURL` in the API’s root `.env`. The API folder has an `.env.example`; it also reads the existing `config/.env` as a fallback.
 
-## Code scaffolding
+In the API folder, run `npm ci` and `npm start`. In this folder, run `npm ci` and `npm start`, then open http://localhost:4200. Angular forwards `/api` to port 3000 through `proxy.conf.json`.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+To create the first administrator, set `BDC_ADMIN_NAME` and `BDC_ADMIN_PASSWORD` in the API terminal and run `npm run admin:create` in the API folder. Use a password of at least 12 characters. Remove both environment variables after running the command. Staff sign in at `/#/admin`. Existing administrators can still sign in, and their legacy password is hashed on first successful sign-in.
 
-## Build
+Cloudinary credentials enable optional article image uploads. Articles can be published without an image.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Production build
 
-## Running unit tests
+Run `npm run build` here. By default the adjacent Express API serves `dist/salam/browser` if it exists when the API starts. Set `WEB_DIST` to the absolute path of the Angular build if the API and build are deployed in a different layout. The UI uses same-origin `/api`; when hosting on separate services, route that path to Express at your reverse proxy. Configure `TRUST_PROXY_HOPS` to match the actual proxy chain. The old `docs/` build is a historical snapshot.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Check `/api/health` to verify MongoDB connectivity. Run the existing browser tests with `npm test -- --watch=false --browsers=ChromeHeadless`.

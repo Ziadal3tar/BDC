@@ -1,49 +1,17 @@
-<nav class="row w-100 d-flex justify-content-between p-3 m-0 transition" id="nav" ScrollTransformDirective>
-  <div class="logo col-md-2 col-4 h-100 d-flex align-items-center justify-content-start">
+<header class="site-header">
+  <div class="shell nav-shell">
+    <a routerLink="/home" class="brand" (click)="navigate()" aria-label="Brain Development Coaching home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-name">BDC<small>Brain Development Coaching</small></span>
+    </a>
 
-    <img src="https://res.cloudinary.com/do363ozu9/image/upload/v1723475798/logo_x8ztsx.png" [routerLink]="['/home']">
-
+    <button type="button" class="menu-button" [attr.aria-expanded]="open" aria-controls="site-navigation"
+      (click)="open = !open">{{ open ? 'Close' : 'Menu' }} <span aria-hidden="true">{{ open ? '×' : '☰' }}</span></button>
+    <nav id="site-navigation" [class.open]="open" aria-label="Main navigation">
+      @for (link of links; track link.section) {
+        <a routerLink="/home" [fragment]="link.section" (click)="navigate(link.section)">{{ link.label }}</a>
+      }
+      <a routerLink="/home" fragment="contact" class="button button-small" (click)="navigate('contact')">Get in touch <span aria-hidden="true">↗</span></a>
+    </nav>
   </div>
-  <ul class="col-md-7 col-lg-6 col-xl-5 align-items-center justify-content-between list-unstyled m-0 pt-2 d-none d-md-flex ">
-    <li routerLink="/home" (click)="scrollTo('can-we-help')">Who Can We Help</li>
-    <li routerLink="/home" (click)="scrollTo('about')">About Us</li>
-    <li routerLink="/home" (click)="scrollTo('services')">Services</li>
-    <li routerLink="/home" (click)="scrollTo('blogs')">Blog</li>
-    <!-- <li>Contact Us</li> -->
-  </ul>
-
-  <div class="col-3 d-flex d-md-none flex-column align-items-end justify-content-center toggle">
-
-    <div class="menu d-flex flex-column align-items-center justify-content-between " (click)="isOpen = !isOpen">
-      <i [ngClass]="{'rotateL': isOpen}"></i>
-      <i [ngClass]="{'opacity-0': isOpen}"></i>
-      <i [ngClass]="{'rotateR': isOpen}"></i>
-    </div>
-  </div>
-</nav>
-
-<div class="position-fixed start-0 sidenav transition d-flex flex-column d-md-none " [ngClass]="!isOpen?'close':'open'">
-  <div class="h-75 w-100 d-flex align-items-end justify-content-center ">
-    <ul
-      class="transition d-flex flex-column align-items-start justify-content-between w-100 h-75 px-5 p-0 m-0 pb-1 list-unstyled">
-
-      <li  routerLink="/home" (click)="scrollTo('can-we-help')" class="pb-4" (click)="isOpen = false" ><a
-          [ngClass]="{'top': isOpen, 'bot': !isOpen}"><i class="fa-solid fa-seedling pe-1"></i>Who Can We Help</a></li>
-
-      <li  routerLink="/home" (click)="scrollTo('about')" class="pb-4" (click)="isOpen = false" ><a
-          [ngClass]="{'top': isOpen, 'bot': !isOpen}"><i class="fa-solid fa-seedling pe-1"></i>About Us</a></li>
-
-
-      <li  routerLink="/home" (click)="scrollTo('services')" class="pb-4" (click)="isOpen = false" ><a
-          [ngClass]="{'top': isOpen, 'bot': !isOpen}"><i class="fa-solid fa-seedling pe-1"></i>Services</a></li>
-      <li  routerLink="/home" (click)="scrollTo('blogs')" class="pb-4" (click)="isOpen = false" ><a
-          [ngClass]="{'top': isOpen, 'bot': !isOpen}"><i class="fa-solid fa-seedling pe-1"></i>Blog</a></li>
-      <!-- <li (click)="isOpen = false"><a [ngClass]="{'top': isOpen, 'bot': !isOpen}"><i class="fa-solid fa-seedling pe-1"></i>Contact Us</a></li> -->
-    </ul>
-  </div>
-
-  <div class="w-100 px-5 align-items-center justify-content-center overflow-hidden pb-5">
-    <button class="col-sm-4 col-6 btn fw-bold transition overflow-hidden fs-5"
-      [ngClass]="{'topBtn': isOpen, 'botBtn': !isOpen}">contact us</button>
-
-  </div>
+</header>
