@@ -20,6 +20,6 @@ Check `/api/health` to verify MongoDB connectivity. Run the existing browser tes
 
 ## GitHub Pages
 
-GitHub Pages publishes the `docs/` folder on `master` at https://ziadal3tar.github.io/BDC/. Run `npm run build:pages`, then replace the contents of `docs/` with the files in `dist/pages/browser/` and keep an empty `docs/.nojekyll` file.
+GitHub Pages publishes the `docs/` folder on `master` at https://ziadal3tar.github.io/BDC/. Run `npm run build:pages`, then replace the contents of `docs/` with the files in `dist/pages/browser/` copy `dist/pages/3rdpartylicenses.txt` to `docs/`, and keep an empty `docs/.nojekyll` file.
 
 The Pages build uses the public Vercel API origin in `src/app/api-origin.pages.ts`. For live features, the API deployment must set `WEB_ORIGINS=https://ziadal3tar.github.io` and a valid `DBURL`. Local and Express-hosted builds continue to use same-origin `/api`.
