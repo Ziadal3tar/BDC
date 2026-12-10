@@ -1,0 +1,1 @@
+import{A as i,F as u,c as r,o as s,v as o}from"./chunk-B4OMQAWM.js";function c(t){t||(i(c),t=o(u));let n=new r(e=>t.onDestroy(e.next.bind(e)));return e=>e.pipe(s(n))}function D(t,n){if(t&&typeof t=="object"&&"error"in t){let e=t.error;if(e&&typeof e=="object"&&"message"in e&&typeof e.message=="string")return e.message}return n}export{c as a,D as b};

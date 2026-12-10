@@ -14,6 +14,12 @@ Cloudinary credentials enable optional article image uploads. Articles can be pu
 
 ## Production build
 
-Run `npm run build` here. By default the adjacent Express API serves `dist/salam/browser` if it exists when the API starts. Set `WEB_DIST` to the absolute path of the Angular build if the API and build are deployed in a different layout. The UI uses same-origin `/api`; when hosting on separate services, route that path to Express at your reverse proxy. Configure `TRUST_PROXY_HOPS` to match the actual proxy chain. The old `docs/` build is a historical snapshot.
+Run `npm run build` here. By default the adjacent Express API serves `dist/salam/browser` if it exists when the API starts. Set `WEB_DIST` to the absolute path of the Angular build if the API and build are deployed in a different layout. The UI uses same-origin `/api`; when hosting on separate services, route that path to Express at your reverse proxy. Configure `TRUST_PROXY_HOPS` to match the actual proxy chain.
 
 Check `/api/health` to verify MongoDB connectivity. Run the existing browser tests with `npm test -- --watch=false --browsers=ChromeHeadless`.
+
+## GitHub Pages
+
+GitHub Pages publishes the `docs/` folder on `master` at https://ziadal3tar.github.io/BDC/. Run `npm run build:pages`, then replace the contents of `docs/` with the files in `dist/pages/browser/` and keep an empty `docs/.nojekyll` file.
+
+The Pages build uses the public Vercel API origin in `src/app/api-origin.pages.ts`. For live features, the API deployment must set `WEB_ORIGINS=https://ziadal3tar.github.io` and a valid `DBURL`. Local and Express-hosted builds continue to use same-origin `/api`.

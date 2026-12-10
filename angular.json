@@ -57,6 +57,16 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "github-pages": {
+              "baseHref": "/BDC/",
+              "outputPath": "dist/pages",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/api-origin.ts",
+                  "with": "src/app/api-origin.pages.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
